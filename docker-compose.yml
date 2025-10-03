@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: eventlook
+      POSTGRES_USER: eventlook
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    depends_on:
+      - database
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_HOST: database
+      DATABASE_PORT: 5432
+      DATABASE_NAME: eventlook
+      DATABASE_USER: eventlook
+      DATABASE_PASSWORD: secret
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    environment:
+      REACT_APP_API_BASE_URL: http://backend:3000
+    ports:
+      - "3001:3000"
+
+volumes:
+  postgres-data:
